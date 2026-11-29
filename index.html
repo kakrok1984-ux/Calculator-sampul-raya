@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Kos Sampul Raya</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{margin:0;background:#F4ECF7;color:#2C2C2C;padding:16px}
+.wrap{max-width:760px;margin:0 auto}
+header{background:#5B2C6F;color:#fff;border-radius:18px;padding:22px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{margin:6px 0 0;opacity:.9;font-size:13px}
+.card{background:#fff;border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+h2{font-size:16px;color:#5B2C6F;margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:600;margin:12px 0 5px}
+input,select{width:100%;padding:11px 12px;border:1.5px solid #E5D5F0;border-radius:10px;font-size:14px;outline:none;background:#fff}
+input:focus,select:focus{border-color:#5B2C6F}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info{font-size:12px;color:#7D3C98;background:#F9F0FF;padding:8px 10px;border-radius:8px;margin-top:6px}
+.result{background:#D5F5E3;border-radius:14px;padding:14px;margin-top:10px}
+.result .big{font-size:28px;font-weight:800;color:#1E8449}
+.flex{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed #E5E8E8;font-size:13px}
+.flex:last-child{border:none}
+.flex b{font-size:14px}
+button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px}
+.btn-gold{background:#F1C40F;color:#5B2C6F}
+.btn-outline{background:#fff;color:#5B2C6F;border:2px solid #5B2C6F}
+small{color:#888}
+@media(max-width:600px){.row{grid-template-columns:1fr}header h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🌙 Kalkulator Kos Sampul Raya</h1><p>Isi harga, terus keluar kos &amp; harga jual</p></header>
+
+<div class="card">
+<h2>1. Pilih Printer</h2>
+<label>Pilih Printer</label>
+<select id="printer"></select>
+<div class="info" id="printerInfo"></div>
+<div id="customPrinterWrap" style="display:none"><label>Nama Printer Anda</label><input id="customPrinter" placeholder="Cth: Epson LXXXX"></div>
+<div class="row">
+<div><label>Harga 1 Set Ink / Toner (RM)</label><input type="number" id="inkPrice" value="120" step="0.01"></div>
+<div><label>Anggaran Helai A4 1 Set Ink</label><input type="number" id="inkPages" value="4500"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>2. Pilih Jenis Kertas</h2>
+<label>Pilih Jenis Kertas</label>
+<select id="paper"></select>
+<div class="info" id="paperInfo"></div>
+<div id="customPaperWrap" style="display:none"><label>Nama Kertas Anda</label><input id="customPaper" placeholder="Cth: Kertas ..."></div>
+<div class="row">
+<div><label>Saiz Pek Kertas</label>
+<select id="paperPackSize"><option value="20">20 pcs</option><option value="50">50 pcs</option><option value="100" selected>100 pcs</option><option value="custom">Lain-lain</option></select></div>
+<div><label>Harga 1 Pek Kertas (RM)</label><input type="number" id="paperPackPrice" value="35" step="0.01"></div>
+</div>
+<div id="customPackWrap" style="display:none"><label>Berapa pcs dalam 1 pek?</label><input type="number" id="customPackCount" value="25"></div>
+<div class="info" id="perSheetInfo"></div>
+<div class="row">
+<div><label>Berapa sampul dari 1 helai A4?</label><input type="number" id="perSheet" value="2"></div>
+<div><label>Harga Plastik OPP 1 keping (RM)</label><input type="number" id="plastic" value="0.05" step="0.01"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>3. Kos Lain &amp; Untung</h2>
+<div class="row">
+<div><label>Upah Lipat + Gam 1 Sampul (RM)</label><input type="number" id="labour" value="0.10" step="0.01"></div>
+<div><label>Kos Lain 1 Sampul (RM)</label><input type="number" id="other" value="0.02" step="0.01"></div>
+</div>
+<label>Berapa Kali Ganda Untung? (Cth: 3 = 3x)</label>
+<input type="number" id="margin" value="3" step="0.5" min="1">
+</div>
+
+<div class="card">
+<h2>4. Hasil Kiraan - Per Sampul</h2>
+<div class="flex"><span>Kos kertas 1 sampul</span><b id="cPaper">-</b></div>
+<div class="flex"><span>Kos ink 1 sampul</span><b id="cInk">-</b></div>
+<div class="flex"><span>Kos plastik 1 sampul</span><b id="cPlastic">-</b></div>
+<div class="flex"><span>Kos upah + lain 1 sampul</span><b id="cLabour">-</b></div>
+<div class="result"><div>JUMLAH KOS 1 SAMPUL</div><div class="big" id="totalCost">RM 0.00</div><div>Harga Jual Cadangan 1 Sampul: <b id="sellOne">-</b></div></div>
+</div>
+
+<div class="card">
+<h2>5. Harga Jual Ikut Pcs</h2>
+<div class="row">
+<div><label>Pilih Jumlah Pcs</label>
+<select id="qty"><option value="50">50 pcs</option><option value="100" selected>100 pcs</option><option value="200">200 pcs</option><option value="300">300 pcs</option><option value="custom">Lain-lain</option></select></div>
+<div><label>Diskaun (%)</label>
+<select id="discount"><option value="0" selected>0% - Tiada Diskaun</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option></select></div>
+</div>
+<div id="customQtyWrap" style="display:none"><label>Berapa pcs?</label><input type="number" id="customQty" value="150"></div>
+<div class="flex" style="margin-top:10px"><span>Kos <span id="qtyLabel1">100</span> pcs</span><b id="costQty">-</b></div>
+<div class="flex"><span>Harga Jual <span id="qtyLabel2">100</span> pcs (Sebelum Diskaun)</span><b id="sellQty">-</b></div>
+<div class="flex"><span>Diskaun <span id="discLabel">0</span>%</span><b id="discAmt">-</b></div>
+<div class="result"><div>HARGA SELEPAS DISKAUN <span id="qtyLabel3">100</span> pcs</div><div class="big" id="finalPrice">RM 0.00</div><div>Harga 1 sampul selepas diskaun: <b id="perAfter">-</b></div><div id="saveText"></div></div>
+<button class="btn-gold" onclick="copyText()">📋 Salin Kiraan (WhatsApp)</button>
+<button class="btn-outline" onclick="resetAll()">↺ Reset</button>
+<p><small>Kertas selalu jual ikut pek. Isi harga 1 pek sahaja, apps ini tolong bahagikan.</small></p>
+</div>
+</div>
+
+<script>
+const printers=[
+{group:"Epson EcoTank / Ink Tank",items:[
+["Epson L1210",100,4500],["Epson L1250",110,4500],["Epson L3210",120,4500],["Epson L3250",120,4500],["Epson L3260",125,4500],["Epson L5290",130,4500],["Epson L6290",150,4500],["Epson L8050",190,4000],["Epson L18050",220,4000],["Epson L14150",180,4000]]},
+{group:"Canon",items:[
+["Canon PIXMA G2010",120,5000],["Canon PIXMA G3010",130,5000],["Canon PIXMA G3730",140,5000],["Canon PIXMA G4770",150,5000],["Canon PIXMA E410",65,1500],["Canon PIXMA TS307",55,1500]]},
+{group:"Brother",items:[
+["Brother DCP-T420W",100,5000],["Brother DCP-T520W",110,5000],["Brother DCP-T720DW",125,5000],["Brother DCP-T820DW",135,5000],["Brother HL-L2321D (Laser)",180,1200]]},
+{group:"HP",items:[
+["HP Ink Tank 115",90,5000],["HP Ink Tank 315",100,5000],["HP Smart Tank 510",110,5000],["HP Smart Tank 580",115,5000],["HP LaserJet M110w",220,1200],["HP LaserJet M211d",250,1200],["HP LaserJet Pro MFP M232dw",280,1500],["HP Color LaserJet Pro MFP M283fdw",750,2000]]},
+{group:"Lain-lain",items:[["Printer Saya Sendiri (Custom)",120,4500]]}
+];
+const papers=[
+{group:"Art Card / Art Paper",items:[
+["Art Card 230gsm",35,"Art Card 230gsm • Paling popular untuk sampul raya • Tebal & senang lipat"],["Art Card 260gsm",45,"Art Card 260gsm • Lebih tebal, rasa premium"],["Art Card 300gsm",55,"Art Card 300gsm • Sangat tebal, untuk sampul eksklusif"],["Art Paper 150gsm",22,"Art Paper 150gsm • Nipis, sesuai sampul bajet"],["Art Paper 210gsm",30,"Art Paper 210gsm • Seimbang tebal & harga"]]},
+{group:"Glossy / Photo",items:[
+["Glossy Photo Paper 230gsm",55,"Glossy 230gsm • Warna naik, berkilat"],["Glossy Photo Paper 260gsm",65,"Glossy 260gsm • Lebih tebal, warna pekat"],["RC Photo Paper 260gsm",75,"RC Photo • Kualiti gambar, tahan lama"],["Double Sided Glossy Photo Paper 120gsm",48,"Double sided glossy 120gsm • Nipis sikit, senang lipat • Sesuai sampul bajet, print depan belakang"],["Double Sided Glossy Photo Paper 140gsm",58,"Double sided glossy 140gsm • Lebih tebal & premium • Warna naik cantik depan belakang"]]},
+{group:"Matte",items:[
+["Matte Paper 230gsm",40,"Matte 230gsm • Tak berkilat, senang tulis nama"],["Matte Paper 260gsm",50,"Matte 260gsm • Tebal, nampak klasik"],["Matte Sticker",60,"Matte Sticker • Untuk label / tampal"]]},
+{group:"Kraft / Lain",items:[
+["Kraft Paper 230gsm",38,"Kraft 230gsm • Gaya vintage / kraft"],["Kraft Paper 300gsm",50,"Kraft 300gsm • Tebal, gaya rustic premium"],["Linen / Textured Paper 250gsm",65,"Linen 250gsm • Bertekstur, nampak eksklusif"],["Pearl / Metallic Paper 250gsm",85,"Pearl 250gsm • Berkilat mutiara, paling premium"],["Kertas A4 Biasa 80gsm (Sample)",6,"A4 Biasa 80gsm • Untuk sample sahaja, bukan untuk jual"]]},
+{group:"Lain-lain",items:[["Kertas Saya Sendiri (Custom)",35,"Kertas custom • Isi harga pek sendiri"]]}
+];
+const $=id=>document.getElementById(id);
+const printerSel=$('printer'), paperSel=$('paper');
+printers.forEach(g=>{let og=document.createElement('optgroup');og.label=g.group;g.items.forEach(p=>{let o=document.createElement('option');o.value=p[0];o.textContent=p[0];o.dataset.price=p[1];o.dataset.pages=p[2];og.appendChild(o)});printerSel.appendChild(og)});
+papers.forEach(g=>{let og=document.createElement('optgroup');og.label=g.group;g.items.forEach(p=>{let o=document.createElement('option');o.value=p[0];o.textContent=p[0];o.dataset.price=p[1];o.dataset.tip=p[2];og.appendChild(o)});paperSel.appendChild(og)});
+printerSel.value="Epson L3250"; paperSel.value="Art Card 230gsm";
+let lastPaperPrice=35;
+function onPrinter(){
+  let o=printerSel.selectedOptions[0];
+  $('customPrinterWrap').style.display = printerSel.value.includes('Custom')?'block':'none';
+  $('inkPrice').value=o.dataset.price; $('inkPages').value=o.dataset.pages;
+  $('printerInfo').textContent = printerSel.value.includes('Custom') ? "Printer custom • Isi harga ink sendiri" : printerSel.value+" • Anggaran ink RM"+o.dataset.price+" / "+o.dataset.pages+" helai";
+  calc();
+}
+function onPaper(){
+  let o=paperSel.selectedOptions[0];
+  $('customPaperWrap').style.display = paperSel.value.includes('Custom')?'block':'none';
+  if(!paperSel.value.includes('Custom')){ $('paperPackPrice').value=o.dataset.price; $('paperPackSize').value="100"; lastPaperPrice=parseFloat(o.dataset.price); }
+  $('paperInfo').textContent=o.dataset.tip;
+  calc();
+}
+function fmt(n){return "RM "+n.toFixed(2)}
+function calc(){
+  let packSize = $('paperPackSize').value==="custom" ? (parseFloat($('customPackCount').value)||25) : parseFloat($('paperPackSize').value);
+  let packPrice = parseFloat($('paperPackPrice').value)||0;
+  let perSheetPrice = packSize? packPrice/packSize:0;
+  $('perSheetInfo').textContent = "Harga 1 Helai = RM"+packPrice.toFixed(2)+" ÷ "+packSize+" pcs = "+fmt(perSheetPrice)+" / helai";
+  let perSampulCount=parseFloat($('perSheet').value)||2;
+  let inkPrice=parseFloat($('inkPrice').value)||0, inkPages=parseFloat($('inkPages').value)||1;
+  let cPaper=perSheetPrice/perSampulCount;
+  let cInk=(inkPrice/inkPages)/perSampulCount;
+  let cPlastic=parseFloat($('plastic').value)||0;
+  let cLabour=(parseFloat($('labour').value)||0)+(parseFloat($('other').value)||0);
+  let total=cPaper+cInk+cPlastic+cLabour;
+  let margin=parseFloat($('margin').value)||3;
+  let sellOne=total*margin;
+  $('cPaper').textContent=fmt(cPaper); $('cInk').textContent=fmt(cInk); $('cPlastic').textContent=fmt(cPlastic); $('cLabour').textContent=fmt(cLabour);
+  $('totalCost').textContent=fmt(total); $('sellOne').textContent=fmt(sellOne);
+  let qty = $('qty').value==="custom" ? (parseFloat($('customQty').value)||150) : parseFloat($('qty').value);
+  let disc = parseFloat($('discount').value)||0;
+  let costQty=total*qty, sellQty=sellOne*qty, discAmt=sellQty*disc/100, finalPrice=sellQty-discAmt;
+  $('qtyLabel1').textContent=qty; $('qtyLabel2').textContent=qty; $('qtyLabel3').textContent=qty; $('discLabel').textContent=disc;
+  $('costQty').textContent=fmt(costQty); $('sellQty').textContent=fmt(sellQty); $('discAmt').textContent="-"+fmt(discAmt);
+  $('finalPrice').textContent=fmt(finalPrice); $('perAfter').textContent=fmt(finalPrice/qty);
+  $('saveText').textContent = disc>0 ? "Customer jimat "+fmt(discAmt) : "";
+  window._summary={printer:printerSel.value,paper:paperSel.value,packPrice,packSize,perSheetPrice,total,sellOne,qty,disc,finalPrice};
+}
+function copyText(){
+  let s=window._summary;
+  let t="KALKULATOR KOS SAMPUL RAYA\nPrinter: "+s.printer+"\nKertas: "+s.paper+" ("+s.packSize+" pcs = RM"+s.packPrice+")\nHarga 1 helai: RM"+s.perSheetPrice.toFixed(2)+"\nKos 1 sampul: RM"+s.total.toFixed(2)+"\nHarga jual 1 sampul: RM"+s.sellOne.toFixed(2)+"\nJumlah: "+s.qty+" pcs | Diskaun: "+s.disc+"%\nHarga selepas diskaun: RM"+s.finalPrice.toFixed(2);
+  navigator.clipboard.writeText(t).then(()=>alert("Dah salin! Boleh paste dalam WhatsApp."));
+}
+function resetAll(){ printerSel.value="Epson L3250"; paperSel.value="Art Card 230gsm"; onPrinter(); onPaper(); $('plastic').value=0.05; $('labour').value=0.10; $('other').value=0.02; $('margin').value=3; $('qty').value="100"; $('discount').value="0"; calc(); }
+printerSel.addEventListener('change',onPrinter);
+paperSel.addEventListener('change',onPaper);
+$('paperPackSize').addEventListener('change',e=>{
+  $('customPackWrap').style.display=e.target.value==="custom"?'block':'none';
+  if(e.target.value!=="custom"){ let newSize=parseFloat(e.target.value); $('paperPackPrice').value=(lastPaperPrice*newSize/100).toFixed(2); }
+  calc();
+});
+$('paperPackPrice').addEventListener('input',()=>{ lastPaperPrice=parseFloat($('paperPackPrice').value)||0; calc(); });
+$('qty').addEventListener('change',e=>{ $('customQtyWrap').style.display=e.target.value==="custom"?'block':'none'; calc(); });
+$('discount').addEventListener('change',calc);
+['inkPrice','inkPages','perSheet','plastic','labour','other','margin','customPackCount','customQty'].forEach(id=>$(id).addEventListener('input',calc));
+onPrinter(); onPaper();
+</script>
+</body>
+</html>
